@@ -1,0 +1,24 @@
+[package]
+name = "rustdive"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+eframe = { version = "0.29.1", features = ["persistence", "wgpu"] }
+tokio = { version = "1.42.0", features = ["full"] }
+serde = { version = "1.0.216", features = ["derive"] }
+serde_json = "1.0.133"
+toml = "0.8.19"
+reqwest = { version = "0.12.9", features = ["json"] }
+global-hotkey = "0.6.0"
+enigo = "0.3.0"
+xcap = "0.0.15"
+dotenvy = "0.15.7"
+rfd = "0.15.2" # For file dialogs if needed
+image = "0.25.5"
+log = "0.4.22"
+env_logger = "0.11.5"
+async-trait = "0.1.83"
+base64 = "0.23.1"
+cpal = "0.18.2"
+hound = "3.5.1"
