@@ -89,7 +89,7 @@ impl RustDiveApp {
                     let is_trans = self.is_transcribing.clone();
                     let status = self.agent_status.clone();
                     let pending = self.pending_voice_goal.clone();
-                    let config = self.config.clone();
+                    let mut config = self.config.clone(); config.base_url = config.base_url.trim().to_string(); config.api_key = config.api_key.trim().to_string(); config.model_name = config.model_name.trim().to_string();
                     let ctx_clone = ctx.clone();
 
                     tokio::spawn(async move {
@@ -135,7 +135,7 @@ impl RustDiveApp {
                         egui::ComboBox::from_id_salt("provider_combo")
                             .selected_text(&self.config.provider)
                             .show_ui(ui, |ui| {
-                                for p in ["Gemini", "OpenRouter", "OpenAI", "Local"] {
+                                for p in ["Gemini", "Yudin", "OpenRouter", "OpenAI", "Local"] {
                                     if ui
                                         .selectable_value(&mut self.config.provider, p.to_string(), p)
                                         .clicked()
@@ -189,7 +189,7 @@ impl RustDiveApp {
                     }
 
                     if ui.button("Save & Launch").clicked() {
-                        if let Err(e) = self.config.save() {
+                        self.config.base_url = self.config.base_url.trim().to_string(); self.config.api_key = self.config.api_key.trim().to_string(); self.config.model_name = self.config.model_name.trim().to_string(); if let Err(e) = self.config.save() {
                             *self.test_result.lock().unwrap() = Some(Err(format!("Save failed: {e}")));
                         } else {
                             self.status = AppStatus::Pill;
@@ -354,7 +354,7 @@ impl RustDiveApp {
     fn start_agent(&self, goal: String, ctx: egui::Context) {
         println!("[RustDive] Goal: {goal} | Provider: {} | Model: {}", self.config.provider, self.config.model_name);
         let status = self.agent_status.clone();
-        let config = self.config.clone();
+        let mut config = self.config.clone(); config.base_url = config.base_url.trim().to_string(); config.api_key = config.api_key.trim().to_string(); config.model_name = config.model_name.trim().to_string();
 
         *status.lock().unwrap() = "Starting...".to_string();
         self.agent_running.store(true, Ordering::SeqCst);
@@ -418,7 +418,7 @@ impl RustDiveApp {
                 self.config.base_url = "https://generativelanguage.googleapis.com/v1beta/openai/".to_string();
                 self.config.model_name = "gemini-3.5-flash".to_string();
             }
-            "OpenRouter" => {
+            "Yudin" => { self.config.base_url = "https://yudin.lat".to_string(); self.config.model_name = "gemini/gemini-4-helium".to_string(); } "OpenRouter" => {
                 self.config.base_url = "https://openrouter.ai/api/v1/".to_string();
                 self.config.model_name = "google/gemma-4-26b-a4b-it:free".to_string();
             }
@@ -438,7 +438,7 @@ impl RustDiveApp {
         self.is_testing.store(true, Ordering::SeqCst);
         let is_testing = self.is_testing.clone();
         let result_store = self.test_result.clone();
-        let config = self.config.clone();
+        let mut config = self.config.clone(); config.base_url = config.base_url.trim().to_string(); config.api_key = config.api_key.trim().to_string(); config.model_name = config.model_name.trim().to_string();
 
         tokio::spawn(async move {
             let res = ai::test_connection(&config).await;
@@ -453,7 +453,7 @@ impl RustDiveApp {
         let is_fetching = self.is_fetching.clone();
         let models_store = self.fetched_models.clone();
         let result_store = self.test_result.clone();
-        let config = self.config.clone();
+        let mut config = self.config.clone(); config.base_url = config.base_url.trim().to_string(); config.api_key = config.api_key.trim().to_string(); config.model_name = config.model_name.trim().to_string();
 
         tokio::spawn(async move {
             match ai::fetch_models(&config).await {
@@ -491,3 +491,5 @@ impl eframe::App for RustDiveApp {
         }
     }
 }
+
+

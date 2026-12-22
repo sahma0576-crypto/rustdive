@@ -5,7 +5,7 @@ use reqwest::Client;
 use serde_json::{json, Value};
 
 fn chat_endpoint(base_url: &str) -> String {
-    let trimmed = base_url.trim_end_matches('/');
+    let trimmed = base_url.trim().trim_end_matches('/');
     if trimmed.ends_with("/chat/completions") {
         trimmed.to_string()
     } else {
@@ -41,7 +41,7 @@ pub async fn test_connection(config: &Config) -> Result<String, String> {
 
 pub async fn fetch_models(config: &Config) -> Result<Vec<String>, String> {
     let client = Client::new();
-    let url = format!("{}/models", config.base_url.trim_end_matches('/'));
+    let url = format!("{}/models", config.base_url.trim().trim_end_matches('/'));
     let mut req = client.get(&url);
     if !config.api_key.trim().is_empty() {
         req = req.bearer_auth(config.api_key.trim());
@@ -159,7 +159,7 @@ Rules: 1) Only return "done" AFTER you can visually verify in the latest screens
         }
         let res = req.send().await.map_err(|e| format!("API error: {e}"))?;
         let code = res.status().as_u16();
-        if (code == 429 || code == 503) && attempt < 4 {
+        if (code == 429 || code == 502 || code == 503) && attempt < 4 {
             attempt += 1;
             println!("[RustDive] Busy/rate-limited ({code}), auto-retrying ({attempt}/4) in 2s...");
             tokio::time::sleep(std::time::Duration::from_secs(2)).await;
@@ -189,3 +189,4 @@ Rules: 1) Only return "done" AFTER you can visually verify in the latest screens
     serde_json::from_str::<AgentAction>(clean)
         .map_err(|e| format!("Invalid action JSON ({e}): {clean}"))
 }
+
