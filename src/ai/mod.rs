@@ -148,7 +148,7 @@ Rules: 1) Only return "done" AFTER you can visually verify in the latest screens
                 ]
             }
         ],
-        "max_tokens": 200
+        "max_tokens": 1024
     });
 
     let mut attempt = 0;
@@ -189,4 +189,5 @@ Rules: 1) Only return "done" AFTER you can visually verify in the latest screens
     serde_json::from_str::<AgentAction>(clean)
         .map_err(|e| format!("Invalid action JSON ({e}): {clean}"))
 }
+
 
